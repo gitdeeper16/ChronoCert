@@ -1,0 +1,16 @@
+# ChronoCert — Measuring quantum exposure of live TLS certificate chains
+# Version: 0.1.0
+
+# Core
+cryptography>=42.0
+
+# Analysis (optional)
+pandas>=2.2
+matplotlib>=3.8
+requests>=2.31
+
+# Dev (optional)
+pytest>=8.0
+pytest-cov>=5.0
+ruff>=0.4
+black>=24.0

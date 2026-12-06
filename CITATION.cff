@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+message: "If you use ChronoCert in your research, please cite it as below."
+title: "ChronoCert: Measuring Quantum Exposure of Live TLS Certificate Chains"
+version: 0.1.0
+doi: 10.5281/zenodo.24852108
+date-released: 2026-12-05
+url: "https://github.com/gitdeeper16/ChronoCert"
+repository-code: "https://github.com/gitdeeper16/ChronoCert.git"
+license: MIT
+
+authors:
+  - family-names: Baladi
+    given-names: Samir
+    email: gitdeeper@gmail.com
+    orcid: "https://orcid.org/0009-0003-8903-0029"
+    affiliation: "Ronin Institute / Rite of Renaissance"
+
+keywords:
+  - "post-quantum cryptography"
+  - "TLS"
+  - "X.509"
+  - "certificate chain"
+  - "Mosca margin"
+  - "PKI"
+  - "quantum-safe"
+  - "HNDL"
+
+abstract: |
+  ChronoCert measures the quantum exposure of live TLS certificate chains.
+  It separates two distinct risk axes that the standard Mosca margin
+  conflates: identity-forgery exposure (T_cert, the certificate lifetime)
+  and harvest-now-decrypt-later exposure (Y_data, the data shelf-life).
+  The tool analyzes full chains (leaf → intermediate → root), computes
+  both margins per sector, and estimates the wire-size inflation when
+  migrating to ML-DSA. It is a quantum-risk audit for PKI, not a TLS scanner.
+
+references:
+  - type: software
+    title: "ChronoCert"
+    authors:
+      - family-names: Baladi
+        given-names: Samir
+    year: 2026
+    url: "https://github.com/gitdeeper16/ChronoCert"
+    version: 0.1.0
+
+preferred-citation:
+  type: software
+  title: "ChronoCert: Measuring Quantum Exposure of Live TLS Certificate Chains"
+  authors:
+    - family-names: Baladi
+      given-names: Samir
+  year: 2026
+  url: "https://github.com/gitdeeper16/ChronoCert"
+  version: 0.1.0
+
+identifiers:
+  - type: url
+    value: "https://github.com/gitdeeper16/ChronoCert"
+    description: "ChronoCert GitHub Repository"
+  - type: orcid
+    value: "0009-0003-8903-0029"
+    description: "Samir Baladi ORCID"
+
+contact:
+  - name: Samir Baladi
+    email: gitdeeper@gmail.com
+    orcid: "https://orcid.org/0009-0003-8903-0029"
+
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24852108
+    description: "ChronoCert Zenodo Archive"

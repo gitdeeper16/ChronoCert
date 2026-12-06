@@ -1,0 +1,34 @@
+ChronoCert — Measuring quantum exposure of live TLS certificate chains
+Copyright (c) 2026 Samir Baladi
+
+This product includes software developed by:
+- Samir Baladi (Ronin Institute / Rite of Renaissance)
+
+--------------------------------------------------------------------------------
+ACKNOWLEDGMENTS
+--------------------------------------------------------------------------------
+
+This project uses the following open-source libraries:
+
+1. cryptography
+   https://cryptography.io/
+   Licensed under Apache-2.0 / BSD-3-Clause
+
+2. pandas (optional)
+   https://pandas.pydata.org/
+   Licensed under BSD-3-Clause
+
+3. matplotlib (optional)
+   https://matplotlib.org/
+   Licensed under PSF-based (Matplotlib License)
+
+4. requests (optional)
+   https://requests.readthedocs.io/
+   Licensed under Apache-2.0
+
+The Mosca inequality (X + Y > Z) is due to Michele Mosca (2018).
+The corrected separation of T_cert and Y_data is the contribution of this project.
+
+---
+
+© 2026 Samir Baladi · Ronin Institute / Rite of Renaissance

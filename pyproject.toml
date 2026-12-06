@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronocert"
+version = "0.1.0"
+description = "Measuring quantum exposure of live TLS certificate chains"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Samir Baladi", email = "gitdeeper@gmail.com"},
+]
+keywords = [
+    "post-quantum cryptography",
+    "TLS",
+    "X.509",
+    "certificate chain",
+    "Mosca margin",
+    "PKI",
+    "quantum-safe",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+]
+dependencies = [
+    "cryptography>=42.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "black>=24.0",
+]
+analysis = [
+    "pandas>=2.2",
+    "matplotlib>=3.8",
+    "requests>=2.31",
+]
+
+[project.scripts]
+chronocert = "chronocert.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/gitdeeper16/ChronoCert"
+DOI = "https://doi.org/10.5281/zenodo.24852108"
+Repository = "https://github.com/gitdeeper16/ChronoCert"
+Issues = "https://github.com/gitdeeper16/ChronoCert/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

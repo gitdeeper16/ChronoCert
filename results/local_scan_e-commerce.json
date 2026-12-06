@@ -1,0 +1,42 @@
+{
+  "host": "127.0.0.1:14444",
+  "sector": "e-commerce",
+  "assumptions": {
+    "y_data": 5,
+    "x_mig": 2,
+    "z": 8.0,
+    "note": "y_data and x_mig are sector assumptions"
+  },
+  "chain": [
+    {
+      "subject": "example.com",
+      "algo": "ECDSA-P256",
+      "lifetime_days": 90.0,
+      "der_bytes": 858,
+      "ca": false
+    },
+    {
+      "subject": "Example CA",
+      "algo": "RSA-2048",
+      "lifetime_days": 1825.0,
+      "der_bytes": 1256,
+      "ca": true
+    }
+  ],
+  "weakest_link": {
+    "subject": "Example CA",
+    "lifetime_days": 1825.0,
+    "rule": "max(T_cert) over certificates considered",
+    "include_root": false
+  },
+  "wire_bytes_considered": 2114,
+  "margins": {
+    "identity_leaf": 5.754,
+    "identity_chain": 1.003,
+    "hndl": 1.0
+  },
+  "risk": "safe",
+  "risk_leaf_only": "safe",
+  "single_axis_false_safe": false,
+  "scope": "certificate metadata only; key exchange, latency and revocation are not observed"
+}

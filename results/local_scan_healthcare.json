@@ -1,0 +1,42 @@
+{
+  "host": "127.0.0.1:14444",
+  "sector": "healthcare",
+  "assumptions": {
+    "y_data": 25,
+    "x_mig": 4,
+    "z": 8.0,
+    "note": "y_data and x_mig are sector assumptions"
+  },
+  "chain": [
+    {
+      "subject": "example.com",
+      "algo": "ECDSA-P256",
+      "lifetime_days": 90.0,
+      "der_bytes": 858,
+      "ca": false
+    },
+    {
+      "subject": "Example CA",
+      "algo": "RSA-2048",
+      "lifetime_days": 1825.0,
+      "der_bytes": 1256,
+      "ca": true
+    }
+  ],
+  "weakest_link": {
+    "subject": "Example CA",
+    "lifetime_days": 1825.0,
+    "rule": "max(T_cert) over certificates considered",
+    "include_root": false
+  },
+  "wire_bytes_considered": 2114,
+  "margins": {
+    "identity_leaf": 3.754,
+    "identity_chain": -0.997,
+    "hndl": -21.0
+  },
+  "risk": "both",
+  "risk_leaf_only": "hndl_only",
+  "single_axis_false_safe": true,
+  "scope": "certificate metadata only; key exchange, latency and revocation are not observed"
+}

@@ -1,0 +1,86 @@
+{
+ "ECDSA-P256": {
+  "leaf": 666,
+  "int": 604,
+  "root": 407,
+  "wire2": 1270,
+  "chain3": 1677,
+  "kinds": [
+   "ECDSA-P256",
+   "ECDSA-P256",
+   "ECDSA-P256"
+  ]
+ },
+ "RSA-2048": {
+  "leaf": 1061,
+  "int": 1000,
+  "root": 803,
+  "wire2": 2061,
+  "chain3": 2864,
+  "kinds": [
+   "RSA-2048",
+   "RSA-2048",
+   "RSA-2048"
+  ]
+ },
+ "RSA-4096": {
+  "leaf": 1573,
+  "int": 1512,
+  "root": 1315,
+  "wire2": 3085,
+  "chain3": 4400,
+  "kinds": [
+   "RSA-4096",
+   "RSA-4096",
+   "RSA-4096"
+  ]
+ },
+ "mixed (ECDSA / RSA-2048 / RSA-4096)": {
+  "leaf": 858,
+  "int": 1256,
+  "root": 1315,
+  "wire2": 2114,
+  "chain3": 3429,
+  "kinds": [
+   "ECDSA-P256",
+   "RSA-2048",
+   "RSA-4096"
+  ]
+ },
+ "ML-DSA-44": {
+  "leaf": 4261,
+  "int": 4200,
+  "root": 4003,
+  "wire2": 8461,
+  "chain3": 12464,
+  "kinds": [
+   "ML-DSA-44",
+   "ML-DSA-44",
+   "ML-DSA-44"
+  ]
+ },
+ "ML-DSA-65": {
+  "leaf": 5790,
+  "int": 5729,
+  "root": 5532,
+  "wire2": 11519,
+  "chain3": 17051,
+  "kinds": [
+   "ML-DSA-65",
+   "ML-DSA-65",
+   "ML-DSA-65"
+  ]
+ },
+ "ML-DSA-87": {
+  "leaf": 7748,
+  "int": 7687,
+  "root": 7490,
+  "wire2": 15435,
+  "chain3": 22925,
+  "kinds": [
+   "ML-DSA-87",
+   "ML-DSA-87",
+   "ML-DSA-87"
+  ]
+ }
+}

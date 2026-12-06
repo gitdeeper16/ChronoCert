@@ -1,0 +1,9 @@
+# ChronoCert — Docker Compose (single service, no external dependencies)
+services:
+  chronocert:
+    build: .
+    container_name: chronocert
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data:ro
+    command: ["--help"]

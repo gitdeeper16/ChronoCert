@@ -1,0 +1,26 @@
+{
+ "ECDSA-P256": {
+  "sign_us": 25.1,
+  "verify_us": 74.3
+ },
+ "RSA-2048": {
+  "sign_us": 251.2,
+  "verify_us": 16.9
+ },
+ "RSA-4096": {
+  "sign_us": 1880.9,
+  "verify_us": 54.9
+ },
+ "ML-DSA-44": {
+  "sign_us": 322.4,
+  "verify_us": 106.8
+ },
+ "ML-DSA-65": {
+  "sign_us": 693.2,
+  "verify_us": 163.6
+ },
+ "ML-DSA-87": {
+  "sign_us": 834.7,
+  "verify_us": 266.4
+ }
+}
