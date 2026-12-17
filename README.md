@@ -470,7 +470,8 @@ OSF preregistration: <https://doi.org/10.17605/OSF.IO/6XRCY>
 |---|---|
 | Email | gitdeeper@gmail.com |
 | ORCID | [0009-0003-8903-0029](https://orcid.org/0009-0003-8903-0029) |
-| Website | [chronocert.netlify.app](https://chronocert.netlify.app) |
+| Website (primary) | [gitdeeper16.github.io/ChronoCert](https://gitdeeper16.github.io/ChronoCert/) |
+| Website (backup) | [chronocert.netlify.app](https://chronocert.netlify.app/) |
 | Mirrors | [GitHub](https://github.com/gitdeeper16/ChronoCert) · [GitLab](https://gitlab.com/gitdeeper16/ChronoCert) · [Gitea](https://gitea.com/gitdeeper16/ChronoCert) · [Codeberg](https://codeberg.org/gitdeeper16/ChronoCert) · [Bitbucket](https://bitbucket.org/gitdeeper16/ChronoCert) |
 
 ---
