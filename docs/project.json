@@ -1,0 +1,89 @@
+{
+  "name": "ChronoCert",
+  "full_name": "ChronoCert: Measuring Quantum Exposure of Live TLS Certificate Chains",
+  "version": "0.1.0",
+  "date": "2026-12-05",
+  "author": "Samir Baladi",
+  "affiliation": "Ronin Institute / Rite of Renaissance",
+  "orcid": "0009-0003-8903-0029",
+  "email": "gitdeeper@gmail.com",
+  "website": "https://chronocert.netlify.app",
+  "github": "https://github.com/gitdeeper16/ChronoCert",
+  "doi": "10.5281/zenodo.24852108",
+  "license": "MIT",
+  "status": "Alpha — 106 tests passing — Reproducibility verified",
+  "research_questions": 3,
+  "modules": 8,
+  "figures": 12,
+  "tests": {
+    "total": 106,
+    "passing": 106
+  },
+  "key_findings": [
+    "Corrected Mosca equation: Exposure = (T_cert + X > Z) OR (Y_data + X > Z)",
+    "Weakest link is the Root CA (24 years), not the Leaf (90 days)",
+    "Hybrid resumed (547 us) is cheaper than full X25519 (650 us)",
+    "0-RTT saves less than resumption on CPU (586 us, -31% vs full hybrid)",
+    "0-RTT replay: 0/10 accepted with anti-replay ON; 10/10 with OFF",
+    "ML-DSA-65 chain: 15,783 B (exceeds IW10 14,480 B by 8.9%)",
+    "dudect experiment 0 (valid ct): no leak (all |t| <= 2.93)",
+    "dudect experiment 1 (invalid ct): unresolved (needs bare-metal rerun)",
+    "LoRa EU868 DR0, 16 kB server flight: 862 s airtime at 1% duty cycle",
+    "ML-DSA-87 2-cert chain: 3 QUIC rounds (vs 1 over TCP)"
+  ],
+  "modules_list": [
+    "scanner",
+    "chain",
+    "mosca",
+    "sectors",
+    "classifier",
+    "wire_size",
+    "cli",
+    "__init__"
+  ],
+  "figures_list": [
+    "Figure_01_ChronoCert_Mosca_Corrected.png",
+    "Figure_02_ChronoCert_Chain_Bottleneck.png",
+    "Figure_03_ChronoCert_Sector_Exposure.png",
+    "Figure_04_ChronoCert_Wire_Size_Inflation.png",
+    "Figure_05_ChronoCert_Risk_Matrix.png",
+    "Figure_06_ChronoCert_Pipeline.png",
+    "Figure_07_ChronoCert_Tranco_Distribution.png",
+    "Figure_08_ChronoCert_Architecture.png",
+    "Figure_09_ChronoCert_Sensitivity_Z.png",
+    "Figure_10_ChronoCert_Migration_Priority.png",
+    "Figure_11_ChronoCert_Handshake_Budget.png",
+    "Figure_12_ChronoCert_Seed_Stability.png"
+  ],
+  "live_test": {
+    "host": "example.com",
+    "chain_length": 4,
+    "weakest_link_years": 23.98,
+    "sector": "ecommerce",
+    "risk": "identity-only",
+    "rank": 4
+  },
+  "related_works": {
+    "quantguard_part1": {
+      "doi": "10.5281/zenodo.24766430",
+      "title": "QuantGuard Part I: TLS 1.3 handshake measurements"
+    },
+    "quantguard_part2": {
+      "doi": "10.5281/zenodo.24807085",
+      "title": "QuantGuard Part II: QUIC, 0-RTT, side channels"
+    }
+  },
+  "links": {
+    "github": "https://github.com/gitdeeper16/ChronoCert",
+    "gitlab": "https://gitlab.com/gitdeeper16/ChronoCert",
+    "gitea": "https://gitea.com/gitdeeper16/ChronoCert",
+    "codeberg": "https://codeberg.org/gitdeeper16/ChronoCert",
+    "bitbucket": "https://bitbucket.org/gitdeeper16/ChronoCert",
+    "pypi": "https://pypi.org/project/chronocert/",
+    "zenodo": "https://doi.org/10.5281/zenodo.24852108"
+  },
+  "citation": {
+    "apa": "Baladi, S. (2026). ChronoCert: Measuring Quantum Exposure of Live TLS Certificate Chains (Version 0.1.0). Zenodo. https://doi.org/10.5281/zenodo.24852108",
+    "bibtex": "@software{baladi2026chronocert, author = {Baladi, Samir}, title = {ChronoCert: Measuring Quantum Exposure of Live TLS Certificate Chains}, year = {2026}, version = {0.1.0}, publisher = {Zenodo}, doi = {10.5281/zenodo.24852108}, url = {https://doi.org/10.5281/zenodo.24852108}}"
+  }
+}

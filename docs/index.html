@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <meta name="description" content="ChronoCert measures quantum exposure in live TLS certificate chains by separating certificate identity exposure from harvest-now-decrypt-later exposure.">
+  <title>ChronoCert — Measure your quantum exposure</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #07131f;
+      --bg-2: #0b2030;
+      --panel: rgba(15, 39, 56, .72);
+      --panel-2: rgba(20, 51, 68, .66);
+      --ink: #f3f8fa;
+      --muted: #8ca4b5;
+      --line: rgba(174, 210, 224, .16);
+      --cyan: #72e5f4;
+      --mint: #b9f36a;
+      --amber: #f6c969;
+      --coral: #ff826f;
+      --mono: 'DM Mono', ui-monospace, monospace;
+      --sans: 'Manrope', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      z-index: -3;
+      inset: 0;
+      background:
+        radial-gradient(circle at 82% 8%, rgba(47, 157, 188, .23), transparent 27%),
+        radial-gradient(circle at 3% 60%, rgba(185, 243, 106, .08), transparent 25%),
+        linear-gradient(125deg, #06111c 0%, #0a1e2d 52%, #07131f 100%);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      z-index: -2;
+      inset: 0;
+      opacity: .12;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(160, 215, 226, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(160, 215, 226, .1) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: linear-gradient(to bottom, black 0%, transparent 72%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin: auto; }
+    .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .13em; font-size: .68rem; }
+    .accent { color: var(--cyan); }
+
+    /* Navigation */
+    .topbar {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.055em; font-size: 1.23rem; }
+    .logo-mark {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      transform: rotate(45deg);
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(114, 229, 244, .22);
+    }
+    .logo-mark::after { content: ''; width: 10px; height: 10px; border: 1px solid var(--mint); border-radius: 3px; }
+    .logo strong { color: var(--cyan); }
+    .nav { display: flex; gap: 31px; color: var(--muted); font-size: .8rem; }
+    .nav a:hover { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 15px; font-size: .78rem; }
+    .nav-actions > a:first-child { color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: .76rem;
+      font-weight: 800;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(114, 229, 244, .65); }
+    .btn-primary { color: #07131f; background: var(--mint); border-color: var(--mint); box-shadow: 0 8px 28px rgba(185, 243, 106, .1); }
+    .btn-primary:hover { box-shadow: 0 10px 35px rgba(185, 243, 106, .25); }
+    .btn-cyan { color: #07131f; background: var(--cyan); border-color: var(--cyan); }
+
+    /* Hero */
+    .hero { min-height: 650px; display: grid; grid-template-columns: 1.02fr .98fr; gap: 60px; align-items: center; padding: 108px 0 110px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--cyan); margin-bottom: 25px; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 15px var(--mint); }
+    h1 { max-width: 650px; margin: 0; font-size: clamp(3.5rem, 7.7vw, 6.6rem); line-height: .94; letter-spacing: -.085em; }
+    h1 em { color: var(--cyan); font-style: normal; }
+    .hero-copy > p:not(.eyebrow) { max-width: 575px; margin: 30px 0 32px; color: var(--muted); font-size: 1rem; line-height: 1.85; }
+    .hero-actions { display: flex; gap: 11px; flex-wrap: wrap; }
+    .microcopy { color: #648398 !important; font-size: .7rem !important; margin-top: 20px !important; }
+
+    .hero-visual { position: relative; min-height: 420px; display: grid; place-items: center; }
+    .radar { width: min(390px, 72vw); aspect-ratio: 1; position: relative; border: 1px solid rgba(114, 229, 244, .36); border-radius: 50%; background: radial-gradient(circle, rgba(114, 229, 244, .06), transparent 60%); box-shadow: 0 0 80px rgba(31, 158, 189, .12), inset 0 0 70px rgba(31, 158, 189, .08); }
+    .radar::before, .radar::after { content: ''; position: absolute; inset: 12%; border: 1px solid rgba(185, 243, 106, .22); border-radius: 50%; transform: rotate(60deg) scaleX(.43); }
+    .radar::after { transform: rotate(-60deg) scaleX(.43); }
+    .crosshair { position: absolute; inset: 15%; border: 1px dashed rgba(114, 229, 244, .2); border-radius: 50%; }
+    .crosshair::before, .crosshair::after { content: ''; position: absolute; background: rgba(114, 229, 244, .2); }
+    .crosshair::before { width: 1px; height: 100%; left: 50%; }
+    .crosshair::after { height: 1px; width: 100%; top: 50%; }
+    .radar-core { position: absolute; inset: 29%; display: grid; place-items: center; border: 1px solid var(--cyan); border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgba(114, 229, 244, .42), rgba(7, 19, 31, .96) 64%); box-shadow: 0 0 42px rgba(114, 229, 244, .25); }
+    .radar-core::after { content: ''; width: 44%; aspect-ratio: 1; border: 1px solid var(--mint); border-radius: 50%; box-shadow: 0 0 17px rgba(185, 243, 106, .34); }
+    .signal { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 18px var(--mint); }
+    .signal.one { top: 7%; left: 48%; }.signal.two { right: 7%; bottom: 26%; background: var(--cyan); box-shadow: 0 0 18px var(--cyan); }.signal.three { left: 22%; bottom: 11%; width: 6px; height: 6px; background: var(--amber); box-shadow: 0 0 16px var(--amber); }
+    .visual-label { position: absolute; top: 44px; left: 0; color: var(--muted); line-height: 1.7; }
+    .status-card { position: absolute; right: -8px; bottom: 9px; width: 246px; padding: 17px; border: 1px solid var(--line); border-radius: 7px; background: rgba(7, 19, 31, .84); backdrop-filter: blur(12px); }
+    .status-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); font: .62rem var(--mono); }
+    .status-row:last-child { border: 0; }.status-row strong { color: var(--mint); font-weight: 500; }.status-row .amber { color: var(--amber); }
+
+    /* Intro panels */
+    .signal-strip { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 25px 0 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .signal-strip p { color: var(--muted); font-size: .72rem; }
+    .chip-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+    .chip { padding: 7px 10px; color: var(--cyan); border: 1px solid rgba(114, 229, 244, .27); border-radius: 4px; font: .65rem var(--mono); }
+    .section { padding: 115px 0; }
+    .section-kicker { color: var(--cyan); margin-bottom: 12px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 35px; margin-bottom: 48px; }
+    h2 { max-width: 680px; margin: 0; font-size: clamp(2.15rem, 4.1vw, 3.8rem); line-height: 1.03; letter-spacing: -.07em; }
+    .section-head > p { max-width: 330px; color: var(--muted); font-size: .85rem; line-height: 1.75; }
+
+    .exposure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .exposure-card { position: relative; overflow: hidden; padding: 29px; min-height: 270px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(145deg, rgba(21, 55, 73, .75), rgba(8, 23, 36, .7)); }
+    .exposure-card::after { content: ''; position: absolute; width: 140px; height: 140px; right: -45px; bottom: -60px; border: 1px solid rgba(114, 229, 244, .16); border-radius: 50%; }
+    .exposure-card .number { color: var(--mint); font: .7rem var(--mono); }
+    .exposure-card h3 { margin: 53px 0 10px; font-size: 1.3rem; letter-spacing: -.04em; }.exposure-card p { max-width: 390px; margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.75; }
+
+    .formula-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: stretch; }
+    .formula-box { padding: 32px; border: 1px solid rgba(114, 229, 244, .35); border-radius: 8px; background: radial-gradient(circle at 80% 20%, rgba(114, 229, 244, .13), transparent 37%), rgba(11, 34, 49, .62); }
+    .formula-box h3 { margin: 0 0 20px; font-size: .78rem; color: var(--cyan); font-family: var(--mono); text-transform: uppercase; letter-spacing: .13em; }.formula { margin: 0; color: var(--ink); font: clamp(1.1rem, 2.4vw, 1.8rem) var(--mono); line-height: 1.6; }.formula span { color: var(--mint); }.formula-note { padding: 32px; border-left: 2px solid var(--amber); background: rgba(246, 201, 105, .07); }.formula-note p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.8; }.formula-note strong { color: var(--amber); }
+
+    /* Interactive Mosca Lab */
+    .mosca-lab { display: grid; grid-template-columns: .72fr 1.28fr; gap: 15px; }
+    .lab-controls, .chart-panel, .matrix-panel { padding: 25px; border: 1px solid var(--line); border-radius: 8px; background: rgba(12, 34, 49, .68); }
+    .lab-controls h3, .chart-panel h3, .matrix-panel h3 { margin: 0 0 20px; font-size: .75rem; color: var(--cyan); font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; }
+    .range-row { margin: 0 0 20px; }
+    .range-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font: .72rem var(--mono); }
+    .range-label output { color: var(--mint); }
+    input[type="range"] { width: 100%; height: 4px; accent-color: var(--cyan); cursor: pointer; }
+    .lab-result { margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .lab-result-row { display: flex; justify-content: space-between; padding: 7px 0; color: var(--muted); font: .68rem var(--mono); }
+    .lab-result-row strong { color: var(--white); font-weight: 500; }
+    .lab-result-row strong.exposed { color: var(--coral); }.lab-result-row strong.safe { color: var(--mint); }
+    .chart-panel { min-width: 0; }
+    .chart-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 13px; color: var(--muted); font: .66rem var(--mono); }
+    .legend { display: flex; gap: 15px; }.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; background: var(--cyan); }.legend .data::before { background: var(--mint); }.legend .horizon::before { background: var(--coral); }
+    #moscaChart { display: block; width: 100%; height: 290px; border: 1px solid rgba(174, 210, 224, .12); border-radius: 5px; background: #071823; }
+    .chart-caption { margin: 12px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+    .risk-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }
+    .risk-cell { min-height: 88px; padding: 13px; border: 1px solid var(--line); border-radius: 5px; background: rgba(7, 24, 35, .7); cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+    .risk-cell:hover, .risk-cell.active { transform: translateY(-2px); border-color: var(--cyan); background: rgba(114, 229, 244, .1); }
+    .risk-cell strong { display: block; margin-bottom: 5px; font: .68rem var(--mono); }.risk-cell span { color: var(--muted); font-size: .7rem; line-height: 1.4; }.risk-cell.identity strong { color: var(--cyan); }.risk-cell.hndl strong { color: var(--amber); }.risk-cell.both strong { color: var(--coral); }.risk-cell.safe-risk strong { color: var(--mint); }
+    .matrix-note { margin: 14px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }.step { position: relative; padding: 23px 19px; min-height: 170px; background: rgba(12, 33, 48, .62); border-right: 1px solid var(--line); }.step:last-child { border: 0; }.step::after { content: '→'; position: absolute; right: -7px; top: 22px; z-index: 1; color: var(--cyan); background: var(--bg-2); font-size: 1rem; }.step:last-child::after { display: none; }.step-num { color: var(--mint); font: .67rem var(--mono); }.step h3 { margin: 40px 0 8px; font-size: .98rem; }.step p { margin: 0; color: var(--muted); font-size: .74rem; line-height: 1.6; }
+
+    .output-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 15px; }.terminal { padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: #06111b; font: .75rem/1.8 var(--mono); color: #bbd2dc; overflow: auto; }.terminal .green { color: var(--mint); }.terminal .blue { color: var(--cyan); }.terminal .yellow { color: var(--amber); }.terminal .dim { color: #607e8d; }.insight { padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }.insight .tag { color: var(--coral); font: .67rem var(--mono); text-transform: uppercase; letter-spacing: .1em; }.insight h3 { margin: 26px 0 11px; font-size: 1.3rem; letter-spacing: -.04em; }.insight p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.8; }
+
+    .quickstart { display: grid; grid-template-columns: .8fr 1.2fr; gap: 15px; }.quick-copy { padding: 29px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }.quick-copy p { color: var(--muted); font-size: .87rem; line-height: 1.8; }.code { padding: 25px; border-radius: 8px; background: #06111b; border: 1px solid var(--line); color: #c8dce3; font: .76rem/1.7 var(--mono); overflow: auto; }.code .command { color: var(--mint); }.code .comment { color: #607e8d; }
+
+    .cta { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 62px; margin: 0 0 115px; border: 1px solid rgba(114, 229, 244, .3); border-radius: 9px; background: radial-gradient(circle at 74% 15%, rgba(114, 229, 244, .16), transparent 36%), rgba(14, 42, 58, .7); }.cta h2 { max-width: 700px; }.cta h2 em { font-style: normal; color: var(--cyan); }
+
+    footer { padding: 50px 0 24px; border-top: 1px solid var(--line); background: rgba(4, 13, 22, .48); }.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; }.footer-col h4 { margin: 0 0 15px; color: var(--cyan); font: .68rem var(--mono); text-transform: uppercase; letter-spacing: .14em; }.footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }.footer-col a { color: var(--muted); font-size: .82rem; }.footer-col a:hover { color: var(--ink); }.copyright { margin: 37px 0 0; padding-top: 17px; border-top: 1px solid var(--line); text-align: center; color: #698495; font: .7rem var(--mono); }
+
+    @media (max-width: 850px) {
+      .wrap { width: min(100% - 34px, 620px); }.nav { display: none; }.nav-actions > a:first-child { display: none; }.hero { grid-template-columns: 1fr; gap: 45px; padding: 77px 0 84px; }.hero-visual { min-height: 380px; }.visual-label { left: 3%; top: 20px; }.status-card { right: 2%; bottom: 0; }.section { padding: 85px 0; }.section-head { display: block; }.section-head > p { margin-top: 20px; }.pipeline { grid-template-columns: 1fr; }.step { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }.step::after { content: '↓'; right: 22px; top: 21px; }.step:last-child { border: 0; }.output-grid,.quickstart,.formula-panel,.mosca-lab { grid-template-columns: 1fr; }.cta { display: block; padding: 38px 28px; margin-bottom: 80px; }.cta .btn { margin-top: 27px; }.signal-strip { display: block; }.chip-row { justify-content: flex-start; margin-top: 16px; }.footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) { h1 { font-size: clamp(3.15rem, 16vw, 4.7rem); }.exposure-grid { grid-template-columns: 1fr; }.exposure-card { min-height: 220px; }.exposure-card h3 { margin-top: 36px; }.footer-grid { grid-template-columns: 1fr; }.logo { font-size: 1.06rem; }.btn { padding: 12px 14px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="logo" href="#top" aria-label="ChronoCert home"><span class="logo-mark"></span><span>Chrono<strong>Cert</strong></span></a>
+      <nav class="nav" aria-label="Primary navigation"><a href="#why">Why it matters</a><a href="#model">The model</a><a href="#how">How it works</a><a href="#quickstart">Quickstart</a></nav>
+      <div class="nav-actions"><a href="https://github.com/gitdeeper16/ChronoCert">View on GitHub</a><a class="btn btn-primary" href="#quickstart">Run a scan <span>↗</span></a></div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow mono"><span class="pulse"></span> Quantum-risk audit for PKI</p>
+          <h1>Know which<br>certificate<br><em>fails first.</em></h1>
+          <p>ChronoCert measures the quantum exposure of live TLS certificate chains — separating identity-forgery exposure from harvest-now-decrypt-later risk.</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="#quickstart">Measure a chain <span>↗</span></a><a class="btn" href="#model">See the corrected model</a></div>
+          <p class="microcopy">v0.1.0 · Alpha · 106 tests passed · MIT License</p>
+        </div>
+        <div class="hero-visual" aria-label="ChronoCert certificate chain visualization">
+          <div class="visual-label mono">LIVE CHAIN / ANALYSIS<br>MODE: SECTOR-AWARE<br>STATUS: READY</div>
+          <div class="radar"><div class="crosshair"></div><span class="signal one"></span><span class="signal two"></span><span class="signal three"></span><div class="radar-core"></div></div>
+          <div class="status-card"><div class="status-row"><span>CHAIN</span><strong>4 LINKS</strong></div><div class="status-row"><span>WEAKEST LINK</span><strong class="amber">ROOT CA</strong></div><div class="status-row"><span>RISK CLASS</span><strong>IDENTITY-ONLY</strong></div><div class="status-row"><span>MOSCA MARGIN</span><strong class="amber">-17.98 Y</strong></div></div>
+        </div>
+      </section>
+
+      <div class="signal-strip"><p>Built for teams planning migration before the quantum horizon arrives.</p><div class="chip-row"><span class="chip">TLS 1.3</span><span class="chip">PKI</span><span class="chip">ML-DSA-65</span><span class="chip">Mosca margin</span></div></div>
+
+      <section class="section" id="why">
+        <div class="section-head"><div><p class="section-kicker mono">01 / The blind spot</p><h2>A short-lived certificate can hide a decades-long exposure.</h2></div><p>The leaf is not the whole story. ChronoCert follows the entire chain and identifies the link that determines your real quantum risk.</p></div>
+        <div class="exposure-grid"><article class="exposure-card"><span class="number">01 / IDENTITY</span><h3>Certificate exposure</h3><p><strong>T_cert</strong> measures how long a certificate chain remains vulnerable to identity forgery — from a 90-day leaf to a 24-year root.</p></article><article class="exposure-card"><span class="number">02 / HNDL</span><h3>Data exposure</h3><p><strong>Y_data</strong> measures how long encrypted data must remain confidential. For healthcare and public-sector records, that can be 25 years.</p></article></div>
+      </section>
+
+      <section class="section" id="model">
+        <div class="section-head"><div><p class="section-kicker mono">02 / The corrected model</p><h2>One margin was not enough. Two axes tell the truth.</h2></div><p>ChronoCert separates the certificate lifetime from the data shelf-life, then applies the migration time and CRQC horizon to each.</p></div>
+        <div class="formula-panel"><div class="formula-box"><h3>Exposure condition</h3><p class="formula"><span>(T_cert + X &gt; Z)</span><br>OR<br><span>(Y_data + X &gt; Z)</span></p></div><div class="formula-note"><p><strong>Classic Mosca margin:</strong> X + Y &gt; Z. Useful, but it conflates identity-forgery exposure with harvest-now-decrypt-later exposure. ChronoCert keeps both visible.</p></div></div>
+      </section>
+
+      <section class="section" id="mosca-lab">
+        <div class="section-head"><div><p class="section-kicker mono">02.1 / Interactive analysis</p><h2>Stress-test a certificate chain against the quantum horizon.</h2></div><p>Move the sliders to see when identity exposure and HNDL exposure cross the CRQC horizon. The chart is a scenario explorer, not a forecast.</p></div>
+        <div class="mosca-lab">
+          <div class="lab-controls">
+            <h3>Scenario inputs</h3>
+            <div class="range-row"><div class="range-label"><span>T_cert · certificate lifetime</span><output id="certOut">2.0 y</output></div><input id="certRange" type="range" min="0.25" max="25" step="0.25" value="2"></div>
+            <div class="range-row"><div class="range-label"><span>Y_data · data shelf-life</span><output id="dataOut">5.0 y</output></div><input id="dataRange" type="range" min="1" max="30" step="1" value="5"></div>
+            <div class="range-row"><div class="range-label"><span>X · migration time</span><output id="migrationOut">2.0 y</output></div><input id="migrationRange" type="range" min="0" max="15" step="0.5" value="2"></div>
+            <div class="range-row"><div class="range-label"><span>Z · CRQC horizon</span><output id="horizonOut">8.0 y</output></div><input id="horizonRange" type="range" min="3" max="25" step="0.5" value="8"></div>
+            <div class="lab-result"><div class="lab-result-row"><span>CERT MARGIN</span><strong id="certMargin">+4.00 y</strong></div><div class="lab-result-row"><span>DATA MARGIN</span><strong id="dataMargin">+1.00 y</strong></div><div class="lab-result-row"><span>CLASSIFICATION</span><strong id="riskLabel">SAFE</strong></div></div>
+          </div>
+          <div class="chart-panel"><div class="chart-meta"><span>EXPOSURE BY CRQC HORIZON Z</span><span class="legend"><span>Certificate</span><span class="data">Data</span><span class="horizon">Scenario</span></span></div><canvas id="moscaChart" aria-label="Interactive Mosca exposure chart"></canvas><p class="chart-caption" id="chartCaption">Positive margin means the scenario remains outside the corresponding exposure zone.</p></div>
+        </div>
+        <div class="matrix-panel" style="margin-top:15px"><h3>Risk classifier · click a quadrant</h3><div class="risk-matrix"><button class="risk-cell safe-risk active" data-risk="safe"><strong>SAFE</strong><span>Both margins remain positive.</span></button><button class="risk-cell identity" data-risk="identity"><strong>IDENTITY-ONLY</strong><span>Certificate exposure is active.</span></button><button class="risk-cell hndl" data-risk="hndl"><strong>HNDL-ONLY</strong><span>Long-lived data is exposed.</span></button><button class="risk-cell both" data-risk="both"><strong>BOTH / URGENT</strong><span>Both axes cross the horizon.</span></button></div><p class="matrix-note" id="matrixNote">Adjust the inputs above to activate the matching risk class. ChronoCert uses this distinction to prioritize migration work.</p></div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="section-head"><div><p class="section-kicker mono">03 / The analysis pipeline</p><h2>From live endpoint to ranked migration decision.</h2></div><p>One command turns a TLS chain into a sector-aware quantum-risk report.</p></div>
+        <div class="pipeline"><article class="step"><span class="step-num">01</span><h3>Scan</h3><p>Fetch leaf certificate, key type, lifetime and SAN.</p></article><article class="step"><span class="step-num">02</span><h3>Chain</h3><p>Trace leaf → intermediate → root and find the bottleneck.</p></article><article class="step"><span class="step-num">03</span><h3>Calculate</h3><p>Apply T_cert, Y_data, X and Z on both axes.</p></article><article class="step"><span class="step-num">04</span><h3>Classify</h3><p>Label safe, identity-only, HNDL-only, both or urgent.</p></article><article class="step"><span class="step-num">05</span><h3>Report</h3><p>Rank hosts by urgency and recommend the next move.</p></article></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><div><p class="section-kicker mono">04 / A real output</p><h2>The weakest link is often not the leaf.</h2></div><p>Example output from the live-chain test described in the project README.</p></div>
+        <div class="output-grid"><pre class="terminal"><span class="dim">$</span> chronocert chain example.com --sector ecommerce
+
+<span class="blue">chain</span>
+  chain_length:        <span class="green">4</span>
+  weakest_link_index:  <span class="green">3</span>
+  max_lifetime_years:  <span class="green">23.98</span>
+  has_root_in_chain:   <span class="green">true</span>
+
+<span class="blue">risk</span>
+  sector:              ecommerce
+  T_cert:              <span class="yellow">23.98</span>
+  Y_data:              <span class="yellow">5.0</span>
+  X:                   <span class="yellow">2.0</span>
+  Z:                   <span class="yellow">8.0</span>
+  risk:                <span class="yellow">identity-only</span>
+  rank:                <span class="green">4</span></pre><div class="insight"><span class="tag">Key insight</span><h3>Root CA: 24 years.<br>Leaf: 90 days.</h3><p>The short-lived leaf creates a false sense of safety. ChronoCert surfaces the root certificate as the chain’s actual bottleneck — exactly the decision signal a migration program needs.</p></div></div>
+      </section>
+
+      <section class="section" id="quickstart">
+        <div class="section-head"><div><p class="section-kicker mono">05 / Quickstart</p><h2>Measure a host in three commands.</h2></div><p>Install from PyPI, scan a single leaf, or generate a sector-aware report across multiple hosts.</p></div>
+        <div class="quickstart"><div class="quick-copy"><p><strong>Install ChronoCert</strong> from PyPI and start with the CLI. The package is Python 3.10+ and the project currently reports 106 passing tests.</p><p>For source installation, clone the repository and run <code>pip install -e "[dev,analysis]"</code>.</p><a class="btn btn-cyan" href="https://pypi.org/project/chronocert/">Open PyPI <span>↗</span></a></div><pre class="code"><span class="comment"># Install</span>
+<span class="command">pip install chronocert</span>
+
+<span class="comment"># Scan a single host (leaf only)</span>
+<span class="command">chronocert scan example.com</span>
+
+<span class="comment"># Full chain + Mosca (sector-aware)</span>
+<span class="command">chronocert chain example.com --sector financial</span>
+
+<span class="comment"># Rank multiple hosts by urgency</span>
+<span class="command">chronocert report example.com google.com cloudflare.com</span></pre></div>
+      </section>
+
+      <section class="cta"><div><p class="section-kicker mono">06 / Start with evidence</p><h2>Don’t wait for a quantum computer to discover your weakest link. <em>Measure it now.</em></h2></div><a class="btn btn-primary" href="https://github.com/gitdeeper16/ChronoCert">Explore ChronoCert <span>↗</span></a></section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="#top">Home</a></li><li><a href="documentation.html">Documentation</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="reports.html">Reports</a></li></ul></div>
+        <div class="footer-col"><h4>Repositories</h4><ul><li><a href="https://github.com/gitdeeper16/ChronoCert">GitHub</a></li><li><a href="https://gitlab.com/gitdeeper16/ChronoCert">GitLab</a></li><li><a href="https://gitea.com/gitdeeper16/ChronoCert">Gitea</a></li><li><a href="https://codeberg.org/gitdeeper16/ChronoCert">Codeberg</a></li><li><a href="https://bitbucket.org/gitdeeper16/ChronoCert">Bitbucket</a></li></ul></div>
+        <div class="footer-col"><h4>Resources</h4><ul><li><a href="https://pypi.org/project/chronocert/">PyPI</a></li><li><a href="https://doi.org/10.5281/zenodo.24852108">Zenodo DOI</a></li><li><a href="#">OSF (TBD)</a></li><li><a href="https://doi.org/10.6084/m9.figshare.35203780">Figshare</a></li><li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li></ul></div>
+      </div>
+      <p class="copyright">© 2026 ChronoCert | Samir Baladi | CC-BY-4.0</p>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const ids = ['cert', 'data', 'migration', 'horizon'];
+      const el = name => document.getElementById(name);
+      const values = () => ({
+        cert: Number(el('certRange').value), data: Number(el('dataRange').value),
+        migration: Number(el('migrationRange').value), horizon: Number(el('horizonRange').value)
+      });
+      const format = value => `${value.toFixed(2)} y`;
+      const canvas = el('moscaChart');
+
+      function drawChart(v) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(320, Math.round(rect.width));
+        const height = 290;
+        canvas.width = width * dpr; canvas.height = height * dpr;
+        const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const pad = { left: 42, right: 17, top: 20, bottom: 34 };
+        const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
+        const maxZ = 25, x = z => pad.left + (z / maxZ) * plotW;
+        const y = margin => pad.top + plotH - Math.max(0, Math.min(1, margin / 25)) * plotH;
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = '10px DM Mono, monospace'; ctx.lineWidth = 1;
+        ctx.fillStyle = 'rgba(255,130,111,.08)'; ctx.fillRect(pad.left, pad.top, plotW, plotH);
+        ctx.fillStyle = '#071823'; ctx.fillRect(pad.left, y(0), plotW, plotH - (y(0) - pad.top));
+        for (let tick = 0; tick <= 25; tick += 5) {
+          const yy = y(tick); ctx.strokeStyle = 'rgba(174,210,224,.12)'; ctx.beginPath(); ctx.moveTo(pad.left, yy); ctx.lineTo(width - pad.right, yy); ctx.stroke();
+          ctx.fillStyle = '#7894a4'; ctx.fillText(`${tick}`, 10, yy + 3);
+        }
+        for (let tick = 0; tick <= 25; tick += 5) { const xx = x(tick); ctx.fillStyle = '#7894a4'; ctx.fillText(`${tick}`, xx - 5, height - 11); }
+        ctx.fillStyle = '#7894a4'; ctx.fillText('margin (years)', pad.left, 12); ctx.fillText('Z horizon (years)', width - 106, height - 11);
+        const drawLine = (color, base) => { ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath(); for (let z = 0; z <= maxZ; z += .25) { const margin = z - (base + v.migration); const xx = x(z), yy = y(margin); z === 0 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke(); };
+        drawLine('#72e5f4', v.cert); drawLine('#b9f36a', v.data);
+        const horizonX = x(v.horizon); ctx.strokeStyle = '#ff826f'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(horizonX, pad.top); ctx.lineTo(horizonX, height - pad.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#ff826f'; ctx.fillText('Z', horizonX + 5, pad.top + 12);
+      }
+
+      function update() {
+        const v = values();
+        el('certOut').textContent = format(v.cert); el('dataOut').textContent = format(v.data); el('migrationOut').textContent = format(v.migration); el('horizonOut').textContent = format(v.horizon);
+        const certMargin = v.horizon - (v.cert + v.migration), dataMargin = v.horizon - (v.data + v.migration);
+        el('certMargin').textContent = `${certMargin >= 0 ? '+' : ''}${certMargin.toFixed(2)} y`; el('dataMargin').textContent = `${dataMargin >= 0 ? '+' : ''}${dataMargin.toFixed(2)} y`;
+        const identity = certMargin < 0, hndl = dataMargin < 0;
+        const risk = identity && hndl ? 'both' : identity ? 'identity' : hndl ? 'hndl' : 'safe';
+        const labels = { safe: 'SAFE', identity: 'IDENTITY-ONLY', hndl: 'HNDL-ONLY', both: 'BOTH / URGENT' };
+        el('riskLabel').textContent = labels[risk]; el('riskLabel').className = risk === 'safe' ? 'safe' : 'exposed';
+        document.querySelectorAll('.risk-cell').forEach(cell => cell.classList.toggle('active', cell.dataset.risk === risk));
+        el('matrixNote').textContent = `${labels[risk]} · ${identity ? 'T_cert crosses Z.' : 'T_cert remains outside the horizon.'} ${hndl ? 'Y_data crosses Z.' : 'Y_data remains outside the horizon.'}`;
+        el('chartCaption').textContent = `At Z = ${format(v.horizon)}, the certificate margin is ${format(certMargin)} and the data margin is ${format(dataMargin)}. Positive values remain outside the exposure zone.`;
+        drawChart(v);
+      }
+      ids.forEach(name => el(`${name}Range`).addEventListener('input', update));
+      document.querySelectorAll('.risk-cell').forEach(cell => cell.addEventListener('click', () => { document.querySelectorAll('.risk-cell').forEach(item => item.classList.remove('active')); cell.classList.add('active'); }));
+      window.addEventListener('resize', () => drawChart(values()));
+      update();
+    })();
+  </script>
+</body>
+</html>

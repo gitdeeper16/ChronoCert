@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ChronoCert technical documentation: Mosca margin computation, T_cert and Y_data exposure, risk classification, and reproducible example.">
+  <title>ChronoCert — Technical Documentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--bg:#07131f;--bg2:#0b2030;--panel:rgba(15,39,56,.72);--ink:#f3f8fa;--muted:#8ca4b5;--line:rgba(174,210,224,.16);--cyan:#72e5f4;--mint:#b9f36a;--amber:#f6c969;--coral:#ff826f;--mono:'DM Mono',ui-monospace,monospace;--sans:'Manrope',system-ui,sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;min-width:320px;color:var(--ink);background:var(--bg);font-family:var(--sans);overflow-x:hidden}body:before{content:'';position:fixed;inset:0;z-index:-3;background:radial-gradient(circle at 80% 5%,rgba(47,157,188,.2),transparent 29%),linear-gradient(125deg,#06111c,#0a1e2d 53%,#07131f)}body:after{content:'';position:fixed;inset:0;z-index:-2;opacity:.12;pointer-events:none;background-image:linear-gradient(rgba(160,215,226,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(160,215,226,.1) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(to bottom,black,transparent 75%)}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}.mono{font: .68rem var(--mono);letter-spacing:.13em;text-transform:uppercase}.cyan{color:var(--cyan)}
+    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.055em;font-size:1.23rem}.mark{width:31px;height:31px;display:grid;place-items:center;transform:rotate(45deg);border:1px solid var(--cyan);border-radius:8px;box-shadow:0 0 20px rgba(114,229,244,.22)}.mark:after{content:'';width:10px;height:10px;border:1px solid var(--mint);border-radius:3px}.logo strong{color:var(--cyan)}.nav{display:flex;gap:28px;color:var(--muted);font-size:.8rem}.nav a:hover{color:var(--ink)}.nav .active{color:var(--cyan)}.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid var(--line);border-radius:6px;font-size:.75rem;font-weight:800}.btn:hover{border-color:var(--cyan);transform:translateY(-2px)}.btn-primary{color:#07131f;background:var(--mint);border-color:var(--mint)}
+    .doc-hero{padding:92px 0 75px;border-bottom:1px solid var(--line)}.kicker{color:var(--cyan);margin:0 0 16px}.doc-hero h1{max-width:840px;margin:0;font-size:clamp(2.9rem,7vw,6rem);line-height:.98;letter-spacing:-.08em}.doc-hero h1 em{font-style:normal;color:var(--cyan)}.doc-hero .lead{max-width:740px;margin:27px 0 0;color:var(--muted);font-size:1rem;line-height:1.85}.doc-hero .meta{margin-top:20px;color:#668497;font: .7rem var(--mono)}
+    .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:55px}.toc{position:sticky;top:20px;align-self:start;padding:40px 0;height:max-content}.toc h2{margin:0 0 14px;color:var(--cyan);font: .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase}.toc a{display:block;padding:8px 0;border-bottom:1px dotted var(--line);color:var(--muted);font-size:.76rem}.toc a:hover{color:var(--ink)}.toc a:before{content:'→ ';color:var(--mint);font-family:var(--mono)}main{min-width:0}.section{padding:70px 0 0}.section:first-child{padding-top:62px}.section h2{margin:0 0 15px;font-size:clamp(1.8rem,3.3vw,3rem);line-height:1.05;letter-spacing:-.065em}.section h3{margin:26px 0 9px;font-size:1.05rem}.section p{color:var(--muted);font-size:.87rem;line-height:1.8}.intro{max-width:780px;margin-top:0}.definition{padding:24px 27px;border:1px solid rgba(114,229,244,.32);border-left:3px solid var(--cyan);border-radius:7px;background:rgba(12,39,54,.72);font:clamp(1rem,2.1vw,1.35rem)/1.6 var(--mono);color:var(--ink);margin:25px 0}.definition span{color:var(--mint)}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.card{padding:23px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}.card .label{color:var(--cyan);font:.66rem var(--mono);letter-spacing:.1em}.card h3{margin:18px 0 8px}.card p{margin:0}.callout{padding:20px 23px;border-left:3px solid var(--amber);background:rgba(246,201,105,.07);margin:20px 0}.callout strong{color:var(--amber)}
+    .formula{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:25px 0}.formula-box{padding:25px;border:1px solid var(--line);border-radius:7px;background:#06111b}.formula-box h3{margin:0 0 14px;color:var(--cyan);font: .68rem var(--mono);text-transform:uppercase;letter-spacing:.12em}.formula-box code{color:var(--mint);font:clamp(.9rem,2vw,1.35rem)/1.8 var(--mono)}code{padding:2px 5px;border:1px solid var(--line);border-radius:3px;background:#071823;color:var(--cyan);font: .8em var(--mono)}pre{overflow:auto;padding:22px;border:1px solid var(--line);border-radius:7px;background:#06111b;color:#c6dbe2;font:.78rem/1.7 var(--mono)}pre .comment{color:#607e8d}pre .green{color:var(--mint)}pre .yellow{color:var(--amber)}pre .coral{color:var(--coral)}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:7px;background:rgba(10,29,43,.65)}table{width:100%;min-width:620px;border-collapse:collapse}th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:.8rem;line-height:1.6;color:var(--muted)}th{color:var(--cyan);font: .66rem var(--mono);text-transform:uppercase;letter-spacing:.1em;background:#102a3c}tr:last-child td{border:0}.tag{display:inline-block;padding:3px 7px;border:1px solid var(--mint);border-radius:3px;color:var(--mint);font: .63rem var(--mono)}.tag.warn{border-color:var(--amber);color:var(--amber)}.tag.danger{border-color:var(--coral);color:var(--coral)}
+    .steps{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden}.step{padding:20px 16px;min-height:160px;border-right:1px solid var(--line);background:var(--panel)}.step:last-child{border:0}.step-num{color:var(--mint);font:.68rem var(--mono)}.step h3{margin:34px 0 7px;font-size:.93rem}.step p{margin:0;font-size:.75rem;line-height:1.6}.footer-note{margin:70px 0 80px;padding:31px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;color:var(--muted)}.footer-note strong{color:var(--ink)}
+    footer{padding:50px 0 24px;border-top:1px solid var(--line);background:rgba(4,13,22,.48);margin-top:60px}.footer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:35px}.footer-col h4{margin:0 0 15px;color:var(--cyan);font:.68rem var(--mono);text-transform:uppercase;letter-spacing:.14em}.footer-col ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}.footer-col a{color:var(--muted);font-size:.82rem}.footer-col a:hover{color:var(--ink)}.copyright{margin:37px 0 0;padding-top:17px;border-top:1px solid var(--line);text-align:center;color:#698495;font:.7rem var(--mono)}
+    @media(max-width:850px){.wrap{width:min(100% - 34px,640px)}.nav{display:none}.layout{display:block}.toc{position:static;padding:25px 0 0;display:flex;flex-wrap:wrap;gap:7px}.toc h2{width:100%;margin-bottom:3px}.toc a{padding:6px 9px;border:1px solid var(--line);border-radius:4px;font-size:.68rem}.steps{grid-template-columns:1fr}.step{min-height:0;border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.grid,.formula{grid-template-columns:1fr}.doc-hero{padding:70px 0 55px}.footer-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.footer-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="logo" href="index.html"><span class="mark"></span><span>Chrono<strong>Cert</strong></span></a>
+      <nav class="nav" aria-label="Primary navigation"><a href="index.html">Home</a><a class="active" href="documentation.html">Documentation</a><a href="index.html#mosca-lab">Mosca Lab</a><a href="index.html#quickstart">Quickstart</a></nav>
+      <a class="btn btn-primary" href="https://github.com/gitdeeper16/ChronoCert">GitHub ↗</a>
+    </header>
+
+    <section class="doc-hero">
+      <p class="kicker mono">ChronoCert / Technical documentation</p>
+      <h1>Compute the risk.<br><em>Don't guess it.</em></h1>
+      <p class="lead">This page describes the Mosca margin algorithm used by ChronoCert to separate identity-forgery exposure from HNDL (harvest-now-decrypt-later) exposure.</p>
+      <p class="meta">Documented version: v0.1.0 · Python 3.10+ · 106 tests passing · MIT License</p>
+    </section>
+
+    <div class="layout">
+      <aside class="toc"><h2>On this page</h2><a href="#concepts">Concepts</a><a href="#inputs">Inputs</a><a href="#algorithm">Algorithm</a><a href="#classifier">Classification</a><a href="#example">Example</a><a href="#implementation">Implementation</a></aside>
+      <main>
+        <section class="section" id="concepts">
+          <p class="kicker mono">01 / Concepts</p>
+          <h2>Why correct the Mosca margin?</h2>
+          <p class="intro">The classic Mosca form expresses risk as <code>X + Y &gt; Z</code>. It is useful for framing a migration, but it blends two durations that do not represent the same threat.</p>
+          <div class="definition">X + Y &gt; Z <span>→ exposed</span></div>
+          <div class="grid"><article class="card"><span class="label">T_cert</span><h3>Identity and certificates</h3><p>The duration during which a certificate chain can contribute to identity forgery. It depends on the longest-lived certificate in the chain, typically the intermediate or the root.</p></article><article class="card"><span class="label">Y_data</span><h3>Data confidentiality</h3><p>The duration for which data must remain secret. Data harvested today can be decrypted later once a CRQC becomes available.</p></article></div>
+          <div class="callout"><strong>ChronoCert principle:</strong> a 90-day leaf does not automatically make the chain safe if its root remains valid for 24 years, or if the data has a 25-year retention window.</div>
+        </section>
+
+        <section class="section" id="inputs">
+          <p class="kicker mono">02 / Algorithm inputs</p>
+          <h2>The four variables that determine the result.</h2>
+          <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Meaning</th><th>Source</th><th>Unit</th></tr></thead><tbody><tr><td><code>T_cert</code></td><td>Identity-related exposure duration; maximum / weakest link of the chain.</td><td>Leaf → intermediate → root analysis</td><td>Years</td></tr><tr><td><code>Y_data</code></td><td>Useful life or confidentiality lifetime of the data.</td><td>Sector profile</td><td>Years</td></tr><tr><td><code>X</code></td><td>Estimated time to migrate to quantum-resistant cryptography.</td><td>Sector profile / migration plan</td><td>Years</td></tr><tr><td><code>Z</code></td><td>Horizon for the emergence of a cryptographically relevant quantum computer.</td><td>Parametric scenario</td><td>Years</td></tr></tbody></table></div>
+        </section>
+
+        <section class="section" id="algorithm">
+          <p class="kicker mono">03 / Algorithm</p>
+          <h2>Two margins, two exposure tests.</h2>
+          <p class="intro">ChronoCert computes a positive margin when the system retains time before the quantum horizon. A negative margin indicates that exposure begins before full migration.</p>
+          <div class="formula"><div class="formula-box"><h3>Identity margin</h3><code>M_cert = Z − (T_cert + X)</code><p>If <code>M_cert &lt; 0</code>, the chain is exposed to identity forgery.</p></div><div class="formula-box"><h3>HNDL margin</h3><code>M_data = Z − (Y_data + X)</code><p>If <code>M_data &lt; 0</code>, the data is exposed to the harvest-now-decrypt-later scenario.</p></div></div>
+          <h3>Exact procedure</h3>
+          <pre><span class="comment"># Inputs: TLS chain, sector, horizon Z</span>
+<span class="green">chain</span> = scan_and_build_chain(host)
+<span class="green">T_cert</span> = max(lifetime_years(cert) for cert in chain)
+<span class="green">Y_data</span>, <span class="green">X</span> = sector_profile(sector)
+
+<span class="comment"># Two independent margins</span>
+<span class="green">M_cert</span> = Z - (T_cert + X)
+<span class="green">M_data</span> = Z - (Y_data + X)
+
+<span class="comment"># Exposure is true if the corresponding margin is negative</span>
+<span class="green">identity_exposed</span> = M_cert &lt; 0
+<span class="green">hndl_exposed</span> = M_data &lt; 0</pre>
+        </section>
+
+        <section class="section" id="classifier">
+          <p class="kicker mono">04 / Classification</p>
+          <h2>Turning margins into a decision.</h2>
+          <p class="intro">The classifier keeps both axes visible so it can produce an operational signal, rather than a single score that would hide the nature of the risk.</p>
+          <div class="table-wrap"><table><thead><tr><th>Condition</th><th>Class</th><th>Interpretation</th><th>Priority</th></tr></thead><tbody><tr><td><code>M_cert ≥ 0</code> and <code>M_data ≥ 0</code></td><td><span class="tag">safe</span></td><td>Neither axis crosses Z in the chosen scenario.</td><td>Monitor</td></tr><tr><td><code>M_cert &lt; 0</code> and <code>M_data ≥ 0</code></td><td><span class="tag warn">identity-only</span></td><td>The chain may become vulnerable to impersonation before the end of the data lifecycle.</td><td>Re-issue / migrate signatures</td></tr><tr><td><code>M_cert ≥ 0</code> and <code>M_data &lt; 0</code></td><td><span class="tag warn">hndl-only</span></td><td>Long-term confidentiality is the dominant risk.</td><td>Prioritize sensitive data</td></tr><tr><td><code>M_cert &lt; 0</code> and <code>M_data &lt; 0</code></td><td><span class="tag danger">both / urgent</span></td><td>Both axes are exposed before horizon Z.</td><td>Urgent migration</td></tr></tbody></table></div>
+        </section>
+
+        <section class="section" id="example">
+          <p class="kicker mono">05 / Reproducible example</p>
+          <h2>example.com, ecommerce profile.</h2>
+          <p class="intro">This example reproduces the README values: chain of length 4, root at 23.98 years, ecommerce sector, <code>Y_data = 5</code>, <code>X = 2</code>, and <code>Z = 8</code>.</p>
+          <div class="formula"><div class="formula-box"><h3>Calculation</h3><code>M_cert = 8 − (23.98 + 2)<br>= −17.98 y</code><p>Identity exposure: yes.</p></div><div class="formula-box"><h3>Calculation</h3><code>M_data = 8 − (5 + 2)<br>= +1.00 y</code><p>HNDL exposure: no, in this scenario.</p></div></div>
+          <div class="callout"><strong>Result:</strong> <code>identity-only</code>, rank 4. The critical link is the root CA, not the 90-day leaf. The recommendation is to re-issue with a shorter lifetime and migrate the leaf signatures.</div>
+        </section>
+
+        <section class="section" id="implementation">
+          <p class="kicker mono">06 / Implementation</p>
+          <h2>Using the algorithm via the CLI.</h2>
+          <pre><span class="comment"># Install the package</span>
+pip install chronocert
+
+<span class="comment"># Scan the leaf</span>
+chronocert scan example.com
+
+<span class="comment"># Build the whole chain and compute the margins</span>
+chronocert chain example.com --sector financial
+
+<span class="comment"># Compare multiple hosts and rank them by urgency</span>
+chronocert report example.com google.com cloudflare.com</pre>
+          <h3>Interpretation limits</h3>
+          <p>The <code>Z</code> parameter is a scenario horizon, not a date prediction. Results also depend on the quality of the observed chain, the selected sector profile, and migration assumptions. ChronoCert is not a network latency scanner and does not claim to predict when a CRQC will arrive.</p>
+        </section>
+
+        <div class="footer-note"><strong>Need to explore scenarios?</strong><br>Return to the <a class="cyan" href="index.html#mosca-lab">interactive Mosca Lab</a> to change T_cert, Y_data, X and Z in real time.</div>
+      </main>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="documentation.html">Documentation</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="reports.html">Reports</a></li></ul></div>
+        <div class="footer-col"><h4>Repositories</h4><ul><li><a href="https://github.com/gitdeeper16/ChronoCert">GitHub</a></li><li><a href="https://gitlab.com/gitdeeper16/ChronoCert">GitLab</a></li><li><a href="https://gitea.com/gitdeeper16/ChronoCert">Gitea</a></li><li><a href="https://codeberg.org/gitdeeper16/ChronoCert">Codeberg</a></li><li><a href="https://bitbucket.org/gitdeeper16/ChronoCert">Bitbucket</a></li></ul></div>
+        <div class="footer-col"><h4>Resources</h4><ul><li><a href="https://pypi.org/project/chronocert/">PyPI</a></li><li><a href="https://doi.org/10.5281/zenodo.24852108">Zenodo DOI</a></li><li><a href="#">OSF (TBD)</a></li><li><a href="https://doi.org/10.6084/m9.figshare.35203780">Figshare</a></li><li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li></ul></div>
+      </div>
+      <p class="copyright">© 2026 ChronoCert | Samir Baladi | CC-BY-4.0</p>
+    </div>
+  </footer>
+</body>
+</html>
